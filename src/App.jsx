@@ -87,85 +87,33 @@ const ROLES = [
     questions: LEGAL_DRAFTING_QUESTIONS,
   },
   {
-    id: "legal-intern",
-    title: "Legal Intern",
-    department: "Immigration Case Management",
-    location: "Remote",
-    commitment: "Internship",
-    estimatedMinutes: 45,
-    blurb:
-      "Support the case management team with research, document review, and case file organization while gaining hands-on experience in immigration law practice.",
-    requirements: [
-      "Currently pursuing or recently completed a law degree",
-      "Strong written and analytical skills",
-      "English proficiency B2 or higher",
-      "Comfort working with digital case-management tools",
-      "Availability to work remotely",
-    ],
-    caseStudy: LEGAL_DRAFTING_CASE_STUDY,
-    questions: LEGAL_DRAFTING_QUESTIONS,
-  },
-  {
-    id: "client-success-analyst",
-    title: "Client Success Analyst",
-    department: "Customer Service",
-    location: "Remote",
-    commitment: "Full-time",
-    estimatedMinutes: 15,
-    blurb:
-      "Serve as the firm's first point of contact for clients and prospects — managing phone lines and CRM records, following up on immigration and civil cases, and keeping client satisfaction on track across the group's affiliated firms.",
-    requirements: [
-      "English proficiency: Intermediate to Advanced",
-      "Excellent verbal and written communication skills",
-      "Strong organization and attention to detail",
-      "Experience in customer service, preferably in the legal sector",
-      "Comfortable with CRMs and digital tools",
-      "Able to work remotely and autonomously",
-    ],
-    questions: [
-      {
-        id: "q1",
-        rows: 6,
-        prompt:
-          "A client calls upset because they haven't received an update on their case status in two weeks, and their court hearing is coming up soon. Write the brief, empathetic response you would give them on the call, and describe what you would do afterward to follow up.",
-      },
-      {
-        id: "q2",
-        rows: 6,
-        prompt:
-          "It's Friday afternoon and you need to send your weekly call-quality report to your supervisor, but a client's Google review just came in with a 2-star rating. How do you prioritize these two tasks, and what would you say in your response to the client's review?",
-      },
-    ],
-  },
-  {
-    id: "community-manager",
-    title: "Community Manager",
-    department: "Marketing & Communications",
+    id: "litigation-paralegal",
+    title: "Litigation Paralegal",
+    department: "Civil Litigation",
     location: "Remote",
     commitment: "Full-time",
     estimatedMinutes: 20,
     blurb:
-      "Design, execute, and oversee the digital and online communication strategy across the group's four brands — social media, video and podcast production, email campaigns, and online reputation, working closely with attorneys and the marketing team.",
+      "Provide operational and legal support to civil litigation attorneys — keeping case files organized, tracking deadlines and hearings, drafting documents for attorney review, and supporting discovery and evidence preparation.",
     requirements: [
-      "2+ years of experience in social media management or digital marketing, preferably at a professional or legal services firm",
-      "Degree in Communications, Digital Marketing, Advertising, or a related field",
-      "Experience with video editing and podcast production",
-      "Comfortable with tools like Meta Business, Hootsuite, Canva, HubSpot, or similar, plus CRM platforms",
-      "Advanced English (professional reading and writing)",
-      "Strong writing, strategic thinking, and client orientation",
+      "Strong organization and attention to detail",
+      "Meets deadlines with a strong sense of urgency",
+      "Clear writing and documentary precision",
+      "Professional communication with attorneys, clients, and internal teams",
+      "Adaptable with new technology, including AI tools",
     ],
     questions: [
       {
         id: "q1",
         rows: 6,
         prompt:
-          "One of the firm's LinkedIn posts just received a negative public comment from a former client criticizing the firm's service. Draft the response you would post publicly, and briefly describe any follow-up you'd do outside of the comment thread.",
+          "You are supporting an attorney on a civil case. A discovery response is due in five business days, but the client has only sent part of the documents requested. Explain how you would organize the work, what you would communicate to the attorney and to the client, and how you would keep the deadline visible on the case calendar.",
       },
       {
         id: "q2",
-        rows: 6,
+        rows: 8,
         prompt:
-          "You have three deliverables due this week: editing this week's podcast episode, drafting a bilingual (English/Spanish) email campaign for a client-acquisition push, and preparing the monthly KPI report. How would you prioritize these, and what would you communicate to the team about your plan?",
+          "Draft a short, professional email to the supervising attorney with a status update on a case: a hearing was just set for next month, the deadline to respond to a motion is in 10 days, and one exhibit is still missing. Organize the email so the most urgent items come first.",
       },
     ],
   },
@@ -566,8 +514,13 @@ async function fetchResumeApplication(applicationId) {
 
 function buildEvaluationPromptFromSheetRow(row) {
   const roleDef = ROLES.find((r) => r.title === row.role);
-  const caseStudyBlock = roleDef?.caseStudy
-    ? `\nCLIENT STORY PROVIDED TO THE CANDIDATE — ${roleDef.caseStudy.clientName}\n${roleDef.caseStudy.story.join("\n\n")}\n`
+  // Roles that have been closed no longer appear in ROLES, but their past
+  // applications still need the same case study in the evaluation prompt.
+  // Legal Intern used the same legal drafting exercise as Case Captain.
+  const caseStudy =
+    roleDef?.caseStudy ?? (row.role === "Legal Intern" ? LEGAL_DRAFTING_CASE_STUDY : null);
+  const caseStudyBlock = caseStudy
+    ? `\nCLIENT STORY PROVIDED TO THE CANDIDATE — ${caseStudy.clientName}\n${caseStudy.story.join("\n\n")}\n`
     : "";
   const fileNote = row.pdfLink ? `\nAttached file: ${row.pdfLink}\n` : "";
   const locationLine =
